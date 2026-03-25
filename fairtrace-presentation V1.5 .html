@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The FairTrace Verdict — Assem Abdelwahab</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,900;1,9..40,300&display=swap');
+
+  :root {
+    --red: #C8102E;
+    --black: #111111;
+    --dark: #1a1a1a;
+    --grey: #666666;
+    --light-grey: #E8E8E8;
+    --bg: #FFFFFF;
+    --green: #1B7D3A;
+    --amber: #CC7A00;
+    --teal: #0B6E63;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    font-family: 'DM Sans', Helvetica, Arial, sans-serif;
+    background: var(--black);
+    color: var(--black);
+    overflow: hidden;
+    height: 100%;
+  }
+
+  .deck {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+  }
+
+  .slide {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--bg);
+    padding: 56px 72px;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .slide.active { display: flex; }
+
+  /* Slide counter */
+  .slide-num {
+    position: fixed;
+    bottom: 20px;
+    right: 32px;
+    font-size: 13px;
+    color: var(--grey);
+    z-index: 100;
+    font-weight: 500;
+  }
+
+  /* Typography */
+  h1 {
+    font-size: clamp(36px, 4.5vw, 64px);
+    font-weight: 900;
+    line-height: 1.08;
+    color: var(--black);
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-size: clamp(24px, 2.8vw, 40px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--black);
+    letter-spacing: -0.01em;
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    font-size: clamp(16px, 1.6vw, 22px);
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    font-size: clamp(16px, 1.5vw, 22px);
+    color: var(--grey);
+    font-weight: 300;
+    margin-bottom: 24px;
+  }
+
+  .red { color: var(--red); }
+  .green { color: var(--green); }
+  .amber { color: var(--amber); }
+  .grey { color: var(--grey); }
+  .bold { font-weight: 700; }
+
+  /* Red divider line */
+  .red-rule {
+    width: 80px;
+    height: 4px;
+    background: var(--red);
+    margin: 12px 0 24px 0;
+  }
+
+  /* Callout bar */
+  .callout {
+    background: var(--red);
+    color: white;
+    padding: 18px 24px;
+    font-size: clamp(14px, 1.2vw, 17px);
+    font-weight: 500;
+    line-height: 1.5;
+    margin-top: auto;
+  }
+
+  .callout-outline {
+    border: 2px solid var(--red);
+    padding: 18px 24px;
+    font-size: clamp(14px, 1.2vw, 17px);
+    font-weight: 500;
+    line-height: 1.5;
+    margin-top: 16px;
+  }
+
+  /* Big number */
+  .big-num {
+    font-size: clamp(56px, 8vw, 120px);
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+  }
+
+  .big-label {
+    font-size: clamp(18px, 2vw, 28px);
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1.3;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(12px, 1.1vw, 15px);
+  }
+
+  th {
+    text-align: left;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-bottom: 3px solid var(--black);
+    font-size: clamp(12px, 1.1vw, 15px);
+  }
+
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--light-grey);
+    vertical-align: top;
+    line-height: 1.4;
+  }
+
+  tr.highlight td { background: #FFF5F5; }
+
+  /* Statements list */
+  .statement {
+    font-size: clamp(18px, 2.2vw, 32px);
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .statement .icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-top: 4px;
+  }
+
+  .icon-red { background: var(--red); color: white; }
+  .icon-black { background: var(--black); color: white; }
+
+  /* Two columns */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    flex: 1;
+  }
+
+  .cols-60-40 {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 48px;
+    flex: 1;
+  }
+
+  .cols-40-60 {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: 48px;
+    flex: 1;
+  }
+
+  /* Four Fits diagram */
+  .four-fits-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .fit-box {
+    border: 3px solid var(--black);
+    padding: 16px;
+    text-align: center;
+    position: relative;
+  }
+
+  .fit-box .fit-name {
+    font-weight: 900;
+    font-size: clamp(12px, 1.1vw, 16px);
+    margin-bottom: 6px;
+  }
+
+  .fit-box .fit-q {
+    font-size: clamp(10px, 0.9vw, 13px);
+    color: var(--grey);
+  }
+
+  .fit-broken { position: relative; }
+  .fit-broken::after {
+    content: '⚡';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    font-size: 24px;
+  }
+
+  /* Workflow diagram */
+  .workflow {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    margin: 16px 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .wf-step {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .wf-circle {
+    width: 60px;
+    height: 60px;
+    border: 3px solid var(--black);
+    border-radius: 50%;
+    margin: 0 auto 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+  }
+
+  .wf-name {
+    font-weight: 700;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .wf-sub {
+    font-size: 10px;
+    color: var(--grey);
+    margin-bottom: 4px;
+  }
+
+  .wf-break {
+    font-size: 10px;
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .wf-fix {
+    font-size: 10px;
+    color: var(--green);
+    font-weight: 500;
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid var(--green);
+  }
+
+  .wf-arrow {
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    color: var(--light-grey);
+    padding-top: 18px;
+  }
+
+  /* Door cards */
+  .doors {
+    display: flex;
+    gap: 8px;
+    margin: 16px 0;
+  }
+
+  .door {
+    flex: 1;
+    border: 2px solid var(--black);
+    padding: 14px;
+  }
+
+  .door:first-child {
+    border-color: var(--red);
+  }
+
+  .door h3 { font-size: 14px; margin-bottom: 6px; }
+  .door .door-when { font-size: 11px; color: var(--grey); margin-bottom: 6px; }
+  .door p { font-size: 12px; line-height: 1.4; }
+
+  /* Competitive matrix */
+  .check { color: var(--black); font-size: 20px; }
+  .cross { color: var(--light-grey); font-size: 20px; }
+  .check-red { color: white; background: var(--red); padding: 2px 8px; font-size: 16px; }
+
+  /* OST tree */
+  .ost {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .ost-root {
+    grid-column: 1 / -1;
+    border: 2px solid var(--black);
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 14px;
+    max-width: 400px;
+  }
+
+  .ost-branch {
+    background: #F8F8F8;
+    padding: 12px 16px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .ost-label {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  /* 90 day plan */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  .plan-col {
+    padding: 16px;
+    border: 1px solid var(--light-grey);
+  }
+
+  .plan-col h3 {
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .plan-col li {
+    font-size: 13px;
+    line-height: 1.5;
+    margin-left: 16px;
+    margin-bottom: 4px;
+  }
+
+  /* Fair Visual Standard flow */
+  .fvs-flow {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .fvs-box {
+    border: 2px solid var(--black);
+    padding: 18px;
+  }
+
+  .fvs-box.fvs-accent {
+    border-color: var(--red);
+  }
+
+  .fvs-box h3 { font-size: 15px; margin-bottom: 8px; }
+  .fvs-box p { font-size: 13px; line-height: 1.5; }
+
+  /* Footer */
+  .slide-footer {
+    font-size: 12px;
+    color: var(--grey);
+    padding-top: 12px;
+    margin-top: auto;
+  }
+
+  /* Scroll hint for dense slides */
+  .dense { overflow-y: auto; }
+
+  p { line-height: 1.5; font-size: clamp(13px, 1.15vw, 16px); }
+  p + p { margin-top: 8px; }
+
+  .mb-8 { margin-bottom: 8px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mb-24 { margin-bottom: 24px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-auto { margin-top: auto; }
+  .flex-1 { flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="deck">
+<div class="slide-num" id="slideNum">1 / 20</div>
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide active" data-n="1">
+  <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+    <h1>Should FairTrace Become<br>Fairpicture's Next Product Bet?</h1>
+    <div class="red-rule"></div>
+    <p class="subtitle">A Diagnostic Report &amp; Strategic Recommendation.</p>
+  </div>
+  <div class="slide-footer">Assem Abdelwahab · Product Head Candidate · Ecosystem for Visual Ethical Storytelling · 26 March 2026</div>
+</div>
+
+<!-- SLIDE 2: THE ANSWER -->
+<div class="slide" data-n="2">
+  <h2 style="margin-bottom:32px;">The thesis is right. The timing<br>and scope are wrong.</h2>
+  <div style="display:flex; flex-direction:column; gap:24px; flex:1;">
+    <div class="statement"><div class="icon icon-red">■</div><div>Consent is the moat. Provenance extends it.<br><span style="font-size:14px; font-weight:400; color:var(--grey);">Every provenance player proves origin. Zero prove consent. The competitive matrix has one column only Fairpicture fills.</span></div></div>
+    <div class="statement"><div class="icon icon-black">■</div><div>Your channel is mismatched. Here is the exact fix.<br><span style="font-size:14px; font-weight:400; color:var(--grey);">18 months of digital marketing underperformed because enterprise €5K–50K deals don't convert through self-serve channels. 5 alternative doors mapped.</span></div></div>
+    <div class="statement"><div class="icon icon-black">■</div><div>Your mission demands one platform, not two.<br><span style="font-size:14px; font-weight:400; color:var(--grey);">A standalone product optimizes for image authenticity — absorption into FairConsent optimizes for human dignity.</span></div></div>
+    <div class="statement"><div class="icon icon-black">■</div><div>FairTrace must be FairConsent's next evolution — not a standalone product.<br><span style="font-size:14px; font-weight:400; color:var(--grey);">NGO-only TAM is ~€67.5M. Below the $100M threshold without ICP expansion. One platform concentrates focus where it matters.</span></div></div>
+  </div>
+</div>
+
+<!-- SLIDE 3: FOUR FITS FRAMEWORK — INTERACTIVE CANVAS -->
+<div class="slide" data-n="3">
+  <h2>The Diagnostic Blueprint: Balfour's Four Fits</h2>
+  <p class="subtitle" style="margin-bottom:4px;">Reaching $100M requires four interlocking fits. Click each box to see Fairpicture's strengths and weaknesses.</p>
+  <p style="font-size:12px; color:var(--grey); margin-bottom:16px;">Brian Balfour, former VP Growth at HubSpot. Framework validated across HubSpot Sales ($0→$100M ARR).</p>
+  <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+    <div style="display:grid; grid-template-columns:1fr auto 1fr; grid-template-rows:auto auto auto auto; gap:0; max-width:900px; width:100%;">
+      <!-- Row 1: Market box + fit label + Product box -->
+      <div class="fit-canvas-box" onclick="toggleFit(this)" data-expanded="false" style="border:3px solid var(--black); padding:16px; cursor:pointer; position:relative; min-height:80px;">
+        <div style="font-weight:900; font-size:15px;">MARKET <span style="font-size:18px; color:var(--red); font-weight:400; cursor:pointer;">▾</span></div>
+        <div style="font-size:12px; color:var(--grey); margin-top:4px;">Category · Who · Problems · Motivation</div>
+        <div style="position:absolute; top:8px; right:10px; font-size:18px; color:var(--green);">✅</div>
+        <div class="fit-expand" style="display:none; margin-top:12px; border-top:1px solid var(--light-grey); padding-top:10px; font-size:12px; line-height:1.6;">
+          <div><span class="green bold">✓</span> Consent pain validated with paying customers</div>
+          <div><span class="green bold">✓</span> C2PA market $2.1B → $9.4B, real adoption wave</div>
+          <div><span class="green bold">✓</span> EU AI Act Art 50 creates compliance urgency</div>
+          <div style="margin-top:6px;"><span class="red bold">✗</span> NGO buyer unproven for provenance</div>
+          <div><span class="red bold">✗</span> Limited evidence of provenance budgets in NGO sector</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:center; padding:0 12px;">
+        <div style="background:var(--green); color:white; padding:4px 10px; font-size:11px; font-weight:700; white-space:nowrap;">Market–Product Fit ✅</div>
+      </div>
+      <div class="fit-canvas-box" onclick="toggleFit(this)" data-expanded="false" style="border:3px solid var(--black); padding:16px; cursor:pointer; position:relative; min-height:80px;">
+        <div style="font-weight:900; font-size:15px;">PRODUCT <span style="font-size:18px; color:var(--red); font-weight:400;">▾</span></div>
+        <div style="font-size:12px; color:var(--grey); margin-top:4px;">Value Prop · Hook · Time to Value · Retention</div>
+        <div style="position:absolute; top:8px; right:10px; font-size:18px; color:var(--green);">✅</div>
+        <div class="fit-expand" style="display:none; margin-top:12px; border-top:1px solid var(--light-grey); padding-top:10px; font-size:12px; line-height:1.6;">
+          <div><span class="green bold">✓</span> Consent workflow replaces paper forms — clear value</div>
+          <div><span class="green bold">✓</span> Only player combining consent + provenance in one credential</div>
+          <div style="margin-top:6px;"><span class="red bold">✗</span> No enterprise tier (no SSO, RBAC, audit logging)</div>
+          <div><span class="red bold">✗</span> No free→paid upgrade path defined</div>
+        </div>
+      </div>
+
+      <!-- Row 2: Vertical fit labels -->
+      <div style="display:flex; align-items:center; justify-content:flex-end; padding:6px 0;">
+        <div style="writing-mode:horizontal-tb; background:var(--amber); color:white; padding:4px 10px; font-size:11px; font-weight:700; white-space:nowrap;">Model–Market ⚠️</div>
+      </div>
+      <div></div>
+      <div style="display:flex; align-items:center; justify-content:flex-start; padding:6px 0;">
+        <div style="writing-mode:horizontal-tb; background:var(--red); color:white; padding:4px 10px; font-size:11px; font-weight:700; white-space:nowrap;">Product–Channel ❌</div>
+      </div>
+
+      <!-- Row 3: Model box + fit label + Channel box -->
+      <div class="fit-canvas-box" onclick="toggleFit(this)" data-expanded="false" style="border:3px solid var(--black); padding:16px; cursor:pointer; position:relative; min-height:80px;">
+        <div style="font-weight:900; font-size:15px;">MODEL <span style="font-size:18px; color:var(--red); font-weight:400;">▾</span></div>
+        <div style="font-size:12px; color:var(--grey); margin-top:4px;">How they pay · ARPU · Pricing structure</div>
+        <div style="position:absolute; top:8px; right:10px; font-size:18px; color:var(--amber);">⚠️</div>
+        <div class="fit-expand" style="display:none; margin-top:12px; border-top:1px solid var(--light-grey); padding-top:10px; font-size:12px; line-height:1.6;">
+          <div><span class="green bold">✓</span> Services revenue proves willingness to pay for consent</div>
+          <div><span class="green bold">✓</span> Expanded TAM (NGO+ESG+Media) reaches €217M+</div>
+          <div style="margin-top:6px;"><span class="amber bold">⚠️</span> NGO-only TAM ~€67.5M — sufficient for now, but expansion needed for long-term scale</div>
+          <div><span class="red bold">✗</span> Revenue still services-heavy; product MRR unknown</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; justify-content:center; padding:0 12px;">
+        <div style="background:var(--red); color:white; padding:4px 10px; font-size:11px; font-weight:700; white-space:nowrap;">Channel–Model ❌</div>
+      </div>
+      <div class="fit-canvas-box" onclick="toggleFit(this)" data-expanded="false" style="border:3px solid var(--black); padding:16px; cursor:pointer; position:relative; min-height:80px;">
+        <div style="font-weight:900; font-size:15px;">CHANNEL <span style="font-size:18px; color:var(--red); font-weight:400;">▾</span></div>
+        <div style="font-size:12px; color:var(--grey); margin-top:4px;">Channels used · What works · What doesn't</div>
+        <div style="position:absolute; top:8px; right:10px; font-size:18px; color:var(--red);">❌</div>
+        <div class="fit-expand" style="display:none; margin-top:12px; border-top:1px solid var(--light-grey); padding-top:10px; font-size:12px; line-height:1.6;">
+          <div><span class="green bold">✓</span> Existing customer base proves direct sales works</div>
+          <div><span class="green bold">✓</span> NGO ecosystem is tight — referrals are powerful</div>
+          <div style="margin-top:6px;"><span class="red bold">✗</span> 18 months digital marketing — results significantly below expectations</div>
+          <div><span class="red bold">✗</span> Self-serve channels used for enterprise buyer — structural misfit</div>
+          <div><span class="red bold">✗</span> No partner channel (DAM, agency, wire service) built</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="callout" style="font-size:13px; margin-top:24px;">Fairpicture is a <strong>Tugboat</strong> — strong Market-Product Fit, but broken downstream fits. The 18-month marketing underperformance is likely not an execution problem — it's a structural symptom.</div>
+</div>
+
+<!-- SLIDE 4: FOUR FITS VERDICT -->
+<div class="slide" data-n="4">
+  <h2>The Clinical Findings: Four Fits Diagnostic</h2>
+  <div class="flex-1" style="display:flex; align-items:center;">
+    <table>
+      <thead><tr><th style="width:20%">Fit</th><th style="width:30%">Diagnostic Question</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Market–Product</strong></td><td>Real problem for a defined buyer?</td><td><span class="green">✅</span> Consent validated. <span class="amber">⚠️</span> Provenance unproven for NGOs.</td></tr>
+        <tr class="highlight"><td><strong>Product–Channel</strong></td><td>Built for discovery channels?</td><td><span class="red bold">❌ Misaligned:</span> 18 months of digital marketing underperformed expectations.</td></tr>
+        <tr class="highlight"><td><strong>Channel–Model</strong></td><td>Right channel for this buyer type?</td><td><span class="red bold">❌ Mismatched:</span> Self-serve channels used for enterprise procurement buyers.</td></tr>
+        <tr><td><strong>Model–Market</strong></td><td>Market supports price × volume?</td><td><span class="amber">⚠️</span> NGO-only TAM is ~€67.5M. Growth requires ICP expansion.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-style:italic; color:var(--red); font-size:14px; margin-top:16px;">The following pages provide the evidence for these verdicts — and the blueprint to fix what is broken.</p>
+</div>
+
+<!-- SLIDE 5: FIT 1 — MARKET IS REAL -->
+<div class="slide" data-n="5">
+  <h2>Market–Product Fit: The Provenance Tailwind is Real <span class="red">($2.1B → $9.4B by 2033)</span></h2>
+  <div class="cols-60-40">
+    <div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; gap:12px; align-items:center;"><strong style="color:var(--red); min-width:40px;">2023</strong> <span style="font-size:14px;">Leica M11-P — first C2PA camera</span></div>
+        <div style="display:flex; gap:12px; align-items:center;"><strong style="color:var(--red); min-width:40px;">2024</strong> <span style="font-size:14px;">Sony Alpha, Nikon — sign at capture</span></div>
+        <div style="display:flex; gap:12px; align-items:center;"><strong style="color:var(--red); min-width:40px;">2025</strong> <span style="font-size:14px;">Samsung Galaxy S25, Google Pixel 10 — consumer mainstream</span></div>
+        <div style="display:flex; gap:12px; align-items:center;"><strong style="color:var(--red); min-width:40px;">2025</strong> <span style="font-size:14px;">Cloudflare C2PA — 20% of web preserves credentials</span></div>
+        <div style="display:flex; gap:12px; align-items:center;"><strong style="color:var(--red); min-width:40px;">2025</strong> <span style="font-size:14px;">5,000+ organizations in Content Authenticity Initiative</span></div>
+        <div style="display:flex; gap:12px; align-items:center;"><strong style="color:var(--red); min-width:40px;">2026</strong> <span style="font-size:14px;">EU AI Act Article 50 enforcement begins (mid-2026)</span></div>
+      </div>
+      <div class="mt-16" style="border:2px solid var(--red); padding:12px 16px;">
+        <p style="font-size:14px; font-weight:700; color:var(--red); margin-bottom:6px;">5 Uncomfortable Facts:</p>
+        <p style="font-size:12px; line-height:1.6;">1. Limited evidence NGOs invest in provenance tools today<br>2. No NGO deepfake policies or provenance procurement criteria found<br>3. Adobe gives Content Credentials core away for free<br>4. C2PA adoption is hardware/media-led, not NGO-led<br>5. The ICP in "Our North" has no budget line for provenance</p>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+      <div class="big-num">8M+</div>
+      <div class="big-label">Deepfakes in 2025.</div>
+      <div style="font-size:20px; margin-top:8px;">96% are non-consensual.</div>
+    </div>
+  </div>
+  <p class="slide-footer">Market size: ResearchIntelo, Sept 2025. 17.8% CAGR. Deepfakes: DeepStrike estimate via University at Buffalo (2025). TAM recalculated at €25K avg ARPU × addressable org count (see Slide 11).</p>
+</div>
+
+<!-- SLIDE 6: FIT 1 — ICP CONFUSION -->
+<div class="slide" data-n="6">
+  <h2>Market–Product Fit: The Discovery Disconnect</h2>
+  <p class="subtitle mb-16">Your Theory of Change names four stakeholder groups. The current Miro board doesn't address all of them.</p>
+  <table>
+    <thead><tr><th>Role</th><th>Example</th><th>What they care about</th><th>In current FairTrace discovery?</th><th style="color:var(--red);">FairConsent Gap Today</th></tr></thead>
+    <tbody>
+      <tr><td><strong>ICP</strong><br><span class="grey">(Who pays)</span></td><td>Head of Comms at Oxfam HQ</td><td>Brand safety, GDPR, budget</td><td>Named in Our North — <strong>absent from Miro</strong></td><td style="font-size:12px;">No compliance dashboards, no audit reports, no ROI visibility</td></tr>
+      <tr><td><strong>Buyer Persona</strong><br><span class="grey">(Who decides)</span></td><td>Procurement/IT at UNICEF</td><td>SSO, vendor risk, security</td><td class="red bold">Completely absent</td><td style="font-size:12px;">No SSO, no RBAC, no data residency controls, no vendor security docs</td></tr>
+      <tr><td><strong>End User</strong><br><span class="grey">(Daily usage)</span></td><td>Contracted photographer</td><td>Speed, offline, minimal friction</td><td>This is Anna/Frieda in the Miro</td><td style="font-size:12px; color:var(--green);">Best served today — mobile capture, offline-capable, minimal friction</td></tr>
+      <tr><td><strong>End Beneficiary</strong><br><span class="grey">(The Mission)</span></td><td>Woman photographed at refugee camp</td><td>Dignity, control, right to withdraw</td><td class="red bold">Completely absent</td><td style="font-size:12px;">No visibility into where image lives, no withdrawal mechanism, no notification</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SLIDE 7: NGO WORKFLOW -->
+<div class="slide" data-n="7">
+  <h2>Market–Product Fit: The Real NGO Media Workflow &amp; Integration Chokepoints</h2>
+  <div class="workflow">
+    <div class="wf-step">
+      <div class="wf-circle">1</div>
+      <div class="wf-name">Field Capture</div>
+      <div class="wf-sub">(Paper forms used)</div>
+      <div class="wf-break">⚡ No link to image file.</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-circle">2</div>
+      <div class="wf-name">Consent Filing</div>
+      <div class="wf-sub">(Paper to HQ)</div>
+      <div class="wf-break">⚡ Consent in cabinet, image in Dropbox.</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-circle">3</div>
+      <div class="wf-name">DAM Upload</div>
+      <div class="wf-sub">(ResourceSpace, Fotoware)</div>
+      <div class="wf-fix">✓ <span style="background:var(--teal);color:white;padding:1px 4px;font-size:9px;font-weight:700;">INTEGRATION</span> FairConsent embeds consent in XMP/IPTC at capture.</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-circle">4</div>
+      <div class="wf-name">Editorial Selection</div>
+      <div class="wf-sub">&nbsp;</div>
+      <div class="wf-fix">✓ <span style="background:var(--teal);color:white;padding:1px 4px;font-size:9px;font-weight:700;">NEW FEATURE</span> Consent-status filter in DAM marketplace.</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-circle">5</div>
+      <div class="wf-name">Publication</div>
+      <div class="wf-sub">&nbsp;</div>
+      <div class="wf-break">⚡ No provenance survives.</div>
+      <div class="wf-fix">✓ <span style="background:var(--teal);color:white;padding:1px 4px;font-size:9px;font-weight:700;">NEW FEATURE</span> C2PA credential embedded before publish.</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-circle">6</div>
+      <div class="wf-name">Redistribution</div>
+      <div class="wf-sub">(Wire services strip metadata)</div>
+      <div class="wf-fix">✓ <span style="background:var(--amber);color:white;padding:1px 4px;font-size:9px;font-weight:700;">PARTNERSHIP</span> Wire service partnerships preserve credentials.</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-circle">7</div>
+      <div class="wf-name">Archive</div>
+      <div class="wf-sub">(Legacy images degrade)</div>
+      <div class="wf-fix">✓ <span style="background:var(--teal);color:white;padding:1px 4px;font-size:9px;font-weight:700;">NEW FEATURE</span> Post-capture C2PA enrichment for archives.</div>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top:12px;">
+    <strong style="font-size:clamp(16px, 1.8vw, 24px);">Every structural breakpoint is a B2B distribution opportunity.</strong>
+  </div>
+</div>
+
+<!-- SLIDE 8: FIT 2 — CHANNEL MISFIT -->
+<div class="slide" data-n="8">
+  <h2>Product–Channel Fit: The Structural Channel Misfit</h2>
+  <p class="subtitle">The marketing effort was likely mismatched structurally to the buyer type.</p>
+  <p class="mb-24">B2B enterprise products with €5K–50K deals and 3-6 month procurement cycles do not grow through self-serve digital marketing. Channels do not mold to products. <strong>Products must mold to channels.</strong><br><span style="font-size:13px; color:var(--grey);">Example: An NGO Head of Comms won't click a LinkedIn ad to start a €20K procurement process. They'll ask their UNHCR counterpart what they use. That's the channel.</span></p>
+  <div class="cols">
+    <div>
+      <h3 style="background:var(--light-grey); padding:10px 14px;">What Was Tried (B2C/SMB Channels)</h3>
+      <div style="padding:14px; font-size:15px; line-height:2;">
+        SEO / Blog Content<br>
+        Social Media Campaigns<br>
+        Digital Ads<br>
+        Newsletters
+      </div>
+    </div>
+    <div>
+      <h3 style="background:var(--black); color:white; padding:10px 14px;">What The ICP Actually Responds To <span class="red">(Enterprise Channels)</span></h3>
+      <div style="padding:14px; font-size:15px; line-height:2;">
+        Peer referrals from other NGOs<br>
+        Conference presence (ICRC, UNHCR)<br>
+        <span class="red">Direct sales</span> to Heads of Comms<br>
+        DAM vendor partnership recommendations
+      </div>
+    </div>
+  </div>
+  <div style="margin-top:12px; padding:10px 16px; border-left:4px solid var(--amber);">
+    <p style="font-size:12px; font-weight:700; color:var(--amber);">Ideas to explore further:</p>
+    <p style="font-size:12px; line-height:1.6;">GDPR Visual Consent Audit (free 30-min assessment → pipeline) · Fair Visual Standard certification as distribution vehicle · Photography agency onboarding kits</p>
+  </div>
+</div>
+
+<!-- SLIDE 9: 5 DOORS -->
+<div class="slide" data-n="9">
+  <h2>Product–Channel Fit: The 5 Doors to Market</h2>
+  <div class="doors">
+    <div class="door">
+      <h3>Door 1: Upsell Existing</h3>
+      <div class="door-when">Days 1-30 · <span style="color:var(--teal); font-weight:700;">Direct sales</span></div>
+      <p>FairConsent → Enterprise tier with provenance. Top 10 accounts already trust you.</p>
+    </div>
+    <div class="door">
+      <h3>Door 2: GDPR Visual Consent Audit</h3>
+      <div class="door-when">Days 1-30 · <span style="color:var(--teal); font-weight:700;">Bottom-up adoption</span></div>
+      <p>Free 30-min compliance audit. Discovering paper forms creates immediate FairConsent pipeline.</p>
+    </div>
+    <div class="door">
+      <h3>Door 3: DAM Marketplace Plugin</h3>
+      <div class="door-when">Days 30-60 · <span style="color:var(--amber); font-weight:700;">Partner/sell-through</span></div>
+      <p>List on Fotoware/ResourceSpace. The DAM vendor does the marketing.</p>
+      <p style="font-size:10px; color:var(--grey); margin-top:4px;">Candidates: Fotoware, ResourceSpace, Orange Logic</p>
+    </div>
+    <div class="door">
+      <h3>Door 4: Agency Onboarding</h3>
+      <div class="door-when">Days 30-60 · <span style="color:var(--amber); font-weight:700;">Bottom-up adoption</span></div>
+      <p>Embed inside briefing kits for photography agencies.</p>
+      <p style="font-size:10px; color:var(--grey); margin-top:4px;">Candidates: Panos Pictures, VII Photo, Magnum Photos</p>
+    </div>
+    <div class="door">
+      <h3>Door 5: Wire Service Chokepoint</h3>
+      <div class="door-when">Phase 2 · <span style="color:var(--red); font-weight:700;">Partner/sell-through</span></div>
+      <p>Partner with wire services to mandate consent credentials before accepting images.</p>
+      <p style="font-size:10px; color:var(--grey); margin-top:4px;">Candidates: AFP, Reuters, Associated Press</p>
+    </div>
+  </div>
+  <p style="margin-top:16px;"><strong>Redirect digital marketing spend toward these doors.</strong> The current approach hasn't delivered the results needed for this ICP.</p>
+  <div class="callout" style="font-size:13px;"><strong style="color:white;">Speed is critical.</strong> The consent moat is defensible for ~12–24 months — other provenance players may expand into consent, or new entrants may emerge. Why invest in provenance (where Fairpicture currently offers the least capability and risks diluting focus) instead of doubling down on consent (where Fairpicture is strongest and most reputable)? All 5 doors need testing. Find the <strong>one channel where ≥80% of conversions come from</strong> — then double down. Distribution follows a power law.</div>
+</div>
+
+<!-- SLIDE 10: CONSENT IS THE MOAT -->
+<div class="slide" data-n="10">
+  <h2>Channel–Model Fit: <span class="red">Consent</span> is the Only Defensible Moat</h2>
+  <table class="mb-24">
+    <thead><tr><th>Competitor</th><th style="text-align:center">Authenticity</th><th style="text-align:center">AI-Free</th><th style="text-align:center">Origin</th><th style="text-align:center; color:var(--red);">Consent</th></tr></thead>
+    <tbody>
+      <tr><td>Adobe Content Credentials</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="cross">✘</td></tr>
+      <tr><td>Truepic</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="cross">✘</td></tr>
+      <tr><td>Numbers Protocol</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="cross">✘</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="cross">✘</td></tr>
+      <tr><td>C2PA Standard Alone</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="cross">✘</td></tr>
+      <tr style="background:#FFF5F5;"><td><strong>Fairpicture (FairConsent)</strong></td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="check">✔</td><td style="text-align:center" class="check">✔</td><td style="text-align:center"><span class="check-red">✔</span></td></tr>
+    </tbody>
+  </table>
+  <p><strong>The Stripe Analogy:</strong> Banks process payments for free; Stripe charges for the compliance workflow. Adobe signs images for free; Fairpicture charges for the consent workflow and GDPR compliance layer.</p>
+</div>
+
+<!-- SLIDE 11: TAM -->
+<div class="slide" data-n="11">
+  <h2>Model–Market Fit: Can Consent Alone Reach Scale?</h2>
+  <div class="cols">
+    <div>
+      <h3>The "Moose Math" — Explained</h3>
+      <p style="font-size:13px; margin-bottom:12px;">The critical Model–Market question: does the addressable market support the revenue math at your price point? "Moose Math" asks — can you hunt enough moose (big customers) to feed the village, or do you need rabbits (small customers)?</p>
+      <div style="border:3px solid var(--black); padding:16px; margin-bottom:12px;">
+        <p style="font-weight:900; font-size:16px; text-align:center; margin-bottom:8px;">ARPU × Addressable Orgs × Capture Rate ≥ $100M</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:13px;">
+          <div><strong>Fairpicture ARPU:</strong> ~€25K/yr</div>
+          <div><strong>NGO-only orgs:</strong> ~2,700</div>
+          <div><strong>10% capture:</strong> 270 orgs</div>
+          <div><strong>= €6.75M ARR</strong> <span class="red bold">✗ Below threshold</span></div>
+        </div>
+      </div>
+      <table style="font-size:12px;">
+        <thead><tr><th>Segment</th><th style="text-align:right">Orgs</th><th style="text-align:right">TAM</th></tr></thead>
+        <tbody>
+          <tr><td>Large international NGOs</td><td style="text-align:right">~500</td><td style="text-align:right">€12.5M</td></tr>
+          <tr><td>Mid-size NGOs (digital comms)</td><td style="text-align:right">~2,000</td><td style="text-align:right">€50M</td></tr>
+          <tr><td>International organizations</td><td style="text-align:right">~200</td><td style="text-align:right">€5M</td></tr>
+          <tr style="font-weight:700; border-top:2px solid var(--black);"><td>NGO-only total</td><td style="text-align:right">~2,700</td><td style="text-align:right">~€67.5M</td></tr>
+          <tr><td>ESG corporates <span style="font-size:10px; color:var(--amber);">(CSRD compliance)</span></td><td style="text-align:right">~5,000+</td><td style="text-align:right">€125M+</td></tr>
+          <tr><td>Media organizations <span style="font-size:10px; color:var(--amber);">(editorial trust)</span></td><td style="text-align:right">~1,000+</td><td style="text-align:right">€25M+</td></tr>
+          <tr style="font-weight:700;"><td>Expanded total</td><td style="text-align:right">~8,700+</td><td style="text-align:right color:var(--green);">~€217M+</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div style="border:3px solid var(--black); padding:24px;">
+        <h3>The Catalyst: EU AI Act Article 50</h3>
+        <p class="mb-8">Enforcement begins mid-2026.</p>
+        <p class="mb-8">NGOs producing AI-assisted public-facing content are in scope.</p>
+        <div class="big-num" style="font-size:72px;">3%</div>
+        <div class="big-label">of global turnover.</div>
+        <p class="mt-16" style="font-size:13px;">Penalties up to €15M. First fines expected 2027.</p>
+      </div>
+      <div style="margin-top:16px; padding:12px 16px; border-left:4px solid var(--amber);">
+        <p style="font-size:12px; font-weight:700; color:var(--amber);">Demand hooks to explore:</p>
+        <p style="font-size:12px; line-height:1.6;">· AI Act readiness assessment tool (E6)<br>· GDPR visual consent penalty calculator<br>· SEO on "EU AI Act compliance" and "visual consent GDPR"</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout" style="font-size:14px;"><strong>Key message: Consent is big enough to solve for now.</strong> NGO-only is below threshold, but the expanded ICP (ESG + Media) exceeds $200M. Article 50 is the catalyst that forces the expansion.</div>
+  <p class="slide-footer">Deepfakes: DeepStrike estimate, 2025 (500K→8M, ~900% annual growth). ICP org counts: estimated from OCHA Financial Tracking Service (~500 large NGOs), UN System directory (~200 IOs), CSRD reporting scope (~5,000 EU corporates), press agency/broadcaster directories (~1,000 media orgs). ARPU benchmarked against "Our North" pricing signals.</p>
+</div>
+
+<!-- SLIDE 12: FAIR VISUAL STANDARD — FLYWHEEL -->
+<div class="slide" data-n="12">
+  <h2>Synthesis: The <span class="red">Fair Visual Standard</span> Flywheel</h2>
+  <p class="subtitle">From product feature to self-sustaining distribution engine — modeled on the Fairtrade certification flywheel.</p>
+  <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; grid-template-rows:auto auto; gap:16px; max-width:850px;">
+      <!-- Top row: the 3 flywheel stages -->
+      <div style="border:3px solid var(--black); padding:16px; text-align:center;">
+        <div style="font-weight:900; font-size:15px; margin-bottom:6px;">1. IMPLEMENT</div>
+        <div style="font-size:12px; line-height:1.5;">FairConsent (capture consent) + C2PA (embed provenance) + Consent Passport (subject agency)</div>
+        <div style="font-size:11px; color:var(--grey); margin-top:6px; font-style:italic;">Who: NGO comms teams, photographers</div>
+      </div>
+      <div style="border:3px solid var(--red); padding:16px; text-align:center;">
+        <div style="font-weight:900; font-size:15px; margin-bottom:6px; color:var(--red);">2. CERTIFY</div>
+        <div style="font-size:12px; line-height:1.5;">Earn the Fair Visual Standard — a trust label that travels on every published image</div>
+        <div style="font-size:11px; color:var(--grey); margin-top:6px; font-style:italic;">Who: Org leadership, compliance officers</div>
+      </div>
+      <div style="border:3px solid var(--black); padding:16px; text-align:center;">
+        <div style="font-weight:900; font-size:15px; margin-bottom:6px;">3. DISTRIBUTE</div>
+        <div style="font-size:12px; line-height:1.5;">The label travels with images → public sees it → more orgs want the trust mark → they adopt FairConsent</div>
+        <div style="font-size:11px; color:var(--grey); margin-top:6px; font-style:italic;">Who: Public, media, procurement teams at other orgs</div>
+      </div>
+      <!-- Bottom row: Consent Passport + Virality mechanic -->
+      <div style="grid-column:1/2; border-left:4px solid var(--teal); padding:10px 14px;">
+        <div style="font-weight:700; font-size:13px; color:var(--teal);">Consent Passport</div>
+        <div style="font-size:12px; line-height:1.5;">The portrayed person receives a digital passport showing where their image lives. One-tap withdrawal. Notification on new publications. GDPR rights made tangible.</div>
+      </div>
+      <div style="grid-column:2/4; border-left:4px solid var(--red); padding:10px 14px;">
+        <div style="font-weight:700; font-size:13px; color:var(--red);">Virality Mechanic (Idea — Needs Validation)</div>
+        <div style="font-size:12px; line-height:1.5;">Anyone can upload a photo to check if it's been published without their consent → builds public awareness of the Fair Visual Standard → drives demand back to certified orgs. <strong>The Shazam model for visual consent.</strong></div>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center; margin-top:12px;">
+    <p style="font-size:clamp(16px, 1.8vw, 22px);"><strong>The <span class="red">Fairtrade model</span> for visual content. Fairpicture owns the standard. FairConsent is the only tool that implements it.</strong></p>
+  </div>
+</div>
+
+<!-- SLIDE 13: IMPACT ALIGNMENT -->
+<div class="slide" data-n="13">
+  <h2>Impact Alignment: Optimizing for Human Dignity</h2>
+  <p class="subtitle" style="margin-bottom:12px;">Fairpicture's Theory of Change names four stakeholder groups. The Consent Passport — a digital record giving the portrayed person visibility and withdrawal rights — is the mechanism that makes this real.</p>
+  <table>
+    <thead><tr><th>Stakeholder</th><th>Standalone FairTrace</th><th style="background:#F8F8F8;">Absorbed into FairConsent</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Public</strong></td><td>Badge on images, but no NGO adoption means no impact.</td><td style="background:#F8F8F8;">C2PA on consented images reaches public through existing enterprise base.</td></tr>
+      <tr><td><strong>Clients</strong></td><td>New tool competes for budget.</td><td style="background:#F8F8F8;">Seamless enterprise upgrade. Less friction.</td></tr>
+      <tr><td><strong>Visual Creators</strong></td><td>Browser plugin ignores photographers.</td><td style="background:#F8F8F8;">Post-capture C2PA guarantees permanent attribution.</td></tr>
+      <tr><td><strong>People Pictured</strong></td><td>Verification is about the <em>image</em>.</td><td style="background:#F8F8F8;"><strong>Consent Passport</strong> ensures the person knows where their image lives and can withdraw it. <strong class="red">This is where Fairpicture's mission lives.</strong></td></tr>
+    </tbody>
+  </table>
+  <div class="callout" style="margin-top:auto;">Standalone FairTrace optimizes for <em>image authenticity</em>. FairConsent + Consent Passport optimizes for <strong>human dignity</strong> — the sacred ground of Fairpicture's Theory of Change.</div>
+</div>
+
+<!-- SLIDE 14: OST — HIERARCHICAL TREE -->
+<div class="slide" data-n="14">
+  <h2>The Prescription: Opportunity Solution Tree</h2>
+  <p class="subtitle" style="margin-bottom:8px;">Problems first, features second. Click any branch to expand.</p>
+  <div style="flex:1; overflow-y:auto; display:flex; flex-direction:column; align-items:center;">
+    <!-- Root objective — centered at top -->
+    <div style="border:3px solid var(--black); padding:14px 20px; font-weight:700; font-size:14px; text-align:center; max-width:600px;">
+      OBJECTIVE: Shift to &gt;40% recurring product revenue in 24 months<br><span style="font-size:12px; font-weight:400; color:var(--grey);">while maintaining current annual EUR revenue baseline</span>
+    </div>
+    <!-- Connector line -->
+    <div style="width:2px; height:16px; background:var(--black); flex-shrink:0;"></div>
+    <!-- 4 branches in a row -->
+    <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; width:100%; align-items:start;">
+      
+      <!-- Branch A -->
+      <div class="ost-item" onclick="toggleOst(this)" style="cursor:pointer;">
+        <div style="background:var(--red); color:white; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-weight:700; font-size:12px;">Deepen Adoption</div>
+          <span class="ost-toggle" style="font-size:16px;">▾</span>
+        </div>
+        <div style="font-size:10px; text-align:center; padding:4px; color:var(--grey);">Priority 1</div>
+        <div class="ost-detail" style="display:none; padding:10px; font-size:11px; line-height:1.5; border:1px solid var(--light-grey);">
+          <div style="font-weight:700; margin-bottom:4px;">Opportunities:</div>
+          <div>Consent gap — can't verify before publish <span class="green">(VALIDATED)</span></div>
+          <div>Consent decay — reuse beyond scope <span class="amber">(Hypothesis)</span></div>
+          <div>Archive trust debt — paper, no chain <span class="amber">(Hypothesis)</span></div>
+          <div>No enterprise features (SSO, RBAC) <span class="red">(Blocker)</span></div>
+          <div style="margin-top:8px; font-weight:700;">Initiatives:</div>
+          <div>Scale to 2,000 licenses · DAM gateway as compliance gate</div>
+          <div style="margin-top:6px; font-weight:700;">Measure:</div>
+          <div>Monthly Active Orgs · Consent records/org/month</div>
+        </div>
+      </div>
+
+      <!-- Branch B -->
+      <div class="ost-item" onclick="toggleOst(this)" style="cursor:pointer;">
+        <div style="background:var(--black); color:white; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-weight:700; font-size:12px;">Prove Willingness to Pay</div>
+          <span class="ost-toggle" style="font-size:16px;">▾</span>
+        </div>
+        <div style="font-size:10px; text-align:center; padding:4px; color:var(--grey);">Priority 2</div>
+        <div class="ost-detail" style="display:none; padding:10px; font-size:11px; line-height:1.5; border:1px solid var(--light-grey);">
+          <div style="font-weight:700; margin-bottom:4px;">Opportunities:</div>
+          <div>No enterprise tier — free→paid path undefined <span class="red">(Blocker)</span></div>
+          <div>Channel–Model misfit — wrong channels <span class="red">(DIAGNOSED)</span></div>
+          <div style="margin-top:8px; font-weight:700;">Initiatives:</div>
+          <div>Enterprise tier spec + pricing · LOIs from top 5 · 5 Doors channel fix</div>
+          <div style="margin-top:6px; font-weight:700;">Measure:</div>
+          <div>Enterprise MRR · Free→enterprise upgrade rate</div>
+        </div>
+      </div>
+
+      <!-- Branch C -->
+      <div class="ost-item" onclick="toggleOst(this)" style="cursor:pointer;">
+        <div style="background:var(--black); color:white; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-weight:700; font-size:12px;">Capture Provenance</div>
+          <span class="ost-toggle" style="font-size:16px;">▾</span>
+        </div>
+        <div style="font-size:10px; text-align:center; padding:4px; color:var(--grey);">Priority 3</div>
+        <div class="ost-detail" style="display:none; padding:10px; font-size:11px; line-height:1.5; border:1px solid var(--light-grey);">
+          <div style="font-weight:700; margin-bottom:4px;">Opportunities:</div>
+          <div>NGO buyer unproven for provenance <span class="amber">(Hypothesis — E1)</span></div>
+          <div>DAM stickiness — consent gate = switching cost <span class="amber">(Hypothesis)</span></div>
+          <div style="margin-top:8px; font-weight:700;">Initiatives:</div>
+          <div>C2PA enrichment (consent + provenance = one credential) · Post-capture trust for archives</div>
+          <div style="margin-top:6px; font-weight:700;">Measure:</div>
+          <div>C2PA credentials issued/month · Archive images enriched</div>
+        </div>
+      </div>
+
+      <!-- Branch D -->
+      <div class="ost-item" onclick="toggleOst(this)" style="cursor:pointer;">
+        <div style="background:var(--teal); color:white; padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-weight:700; font-size:12px;">Subject Agency</div>
+          <span class="ost-toggle" style="font-size:16px;">▾</span>
+        </div>
+        <div style="font-size:10px; text-align:center; padding:4px; color:var(--grey);">Priority 4 (Mission)</div>
+        <div class="ost-detail" style="display:none; padding:10px; font-size:11px; line-height:1.5; border:1px solid var(--light-grey);">
+          <div style="font-weight:700; margin-bottom:4px;">Opportunities:</div>
+          <div>No visibility — person doesn't know where image lives <span class="amber">(Hypothesis)</span></div>
+          <div>No recourse — can't withdraw despite GDPR <span class="amber">(Hypothesis)</span></div>
+          <div>Deepfake victimization — no defense <span class="grey">(Vision)</span></div>
+          <div style="margin-top:8px; font-weight:700;">Initiatives:</div>
+          <div>Consent Passport (Phase 2) · Consent scope tracking · Deepfake defense (Phase 3)</div>
+          <div style="margin-top:6px; font-weight:700;">Measure:</div>
+          <div>Passport open rate · Withdrawal requests · Reuse-out-of-scope alerts</div>
+        </div>
+      </div>
+
+    </div>
+    <div style="margin-top:16px; text-align:center;">
+      <span style="font-weight:900; font-size:16px;">Sequence: </span>
+      <span style="font-weight:900; font-size:18px; color:var(--red);">Deepen → Monetize → Extend → Mission</span>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 15: 90-DAY PLAN + EXPERIMENTS -->
+<div class="slide" data-n="15">
+  <h2>The 90-Day Execution Blueprint &amp; Kill Signals</h2>
+  <div class="plan-grid">
+    <div class="plan-col">
+      <h3>Days 1–30: Discover</h3>
+      <ul>
+        <li>5-10 Head of Comms interviews.</li>
+        <li>Launch Article 50 readiness quiz (lead gen).</li>
+        <li>Usage audit of existing base.</li>
+        <li>Van Westendorp pricing test — survey asking 4 price perception questions (too cheap, cheap, expensive, too expensive) to find the acceptable price range and optimal price point.</li>
+      </ul>
+    </div>
+    <div class="plan-col">
+      <h3>Days 30–60: Design &amp; Prototype</h3>
+      <ul>
+        <li>Spec enterprise features (RBAC, SSO).</li>
+        <li>DAM partnership outreach.</li>
+        <li>Secure LOIs from top 5 accounts.</li>
+        <li>Concierge MVP (enrich 50-100 images manually).</li>
+        <li>Test with design partners.</li>
+      </ul>
+    </div>
+    <div class="plan-col">
+      <h3>Days 60–90: Roll-out &amp; Monitor</h3>
+      <ul>
+        <li>Go/No-Go on enterprise launch.</li>
+        <li>Onboard first paying enterprise customers.</li>
+        <li>Monitor conversion metrics across 5 Doors.</li>
+        <li>Track kill signals (below).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout-outline">
+    <p><strong>Assumption 1:</strong> NGOs will pay. <strong>Kill Signal:</strong> <span class="red">&lt;3/10</span> express willingness to pay in interviews.</p>
+    <p class="mt-16"><strong>Assumption 2:</strong> Existing accounts will upgrade. <strong>Kill Signal:</strong> <span class="red">&lt;2/5</span> commit to enterprise LOI.</p>
+    <p class="mt-16"><strong class="red">Assumption 3 (The Counter-Thesis):</strong> Standalone provenance has demand. <strong>Kill Signal (Experiment E7):</strong> If <span class="red">≥3</span> non-consent orgs repeatedly use a free verify tool and ask for pricing, we pause and <strong>revise</strong> the 1-platform strategy.</p>
+  </div>
+</div>
+
+<!-- SLIDE 16: DEFERRED -->
+<div class="slide" data-n="16">
+  <h2>What I'd Defer (With Triggers)</h2>
+  <p class="subtitle mb-24">Deferred ≠ killed. Each has a reopen condition.</p>
+  <table>
+    <thead><tr><th>Deferred</th><th>Why</th><th>Reopen if…</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Blockchain anchoring</strong></td><td>C2PA uses standard PKI. Sufficient.</td><td class="grey">C2PA trust model proves insufficient for high-stakes legal disputes</td></tr>
+      <tr><td><strong>Browser plugin / FP Badge</strong></td><td>Consumer tool. ICP is B2B enterprise.</td><td class="grey">Consumer-facing provenance demand materializes</td></tr>
+      <tr><td><strong>Multi-persona expansion</strong></td><td>Dilutes focus. One ICP, one wedge.</td><td class="grey">FairConsent hits 2,000 active licenses</td></tr>
+      <tr><td><strong>Standalone FairTrace</strong></td><td>Experiment E7 tests this thesis directly</td><td class="grey">E7 succeeds: ≥3/15 non-consent orgs use tool repeatedly AND ask pricing</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SLIDE 17: HOW I GOT THERE — METHODOLOGY -->
+<div class="slide" data-n="17">
+  <h2>The Work Behind the Recommendation</h2>
+  <div class="cols">
+    <div>
+      <div style="display:flex; flex-direction:column; gap:6px; font-size:14px;">
+        <p><strong>1.</strong> Read all inputs (Miro, "Our North," CTO prototype, brief)</p>
+        <p><strong>2.</strong> Researched the market (sizing verified, unverified figures flagged)</p>
+        <p><strong>3.</strong> Mapped real NGO workflow (7 steps, breakpoints, integrations)</p>
+        <p><strong>4.</strong> Applied discovery lens (CDH — reframed personas as opportunities)</p>
+        <p><strong>5.</strong> Applied growth lens (Balfour Four Fits — diagnosed marketing misfit)</p>
+        <p><strong>6.</strong> Assessed competitive landscape (found consent gap)</p>
+        <p><strong>7.</strong> Analyzed regulatory catalyst (Article 50 at provision level)</p>
+        <p><strong>8.</strong> Evaluated impact alignment (Theory of Change × 4 stakeholder groups)</p>
+        <p><strong>9.</strong> Generated strategic options → chose 1 platform</p>
+        <p><strong>10.</strong> Built experiments — including one that tests the counter-thesis</p>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:16px;">What Product Work Should Look Like Here</h3>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="border-left:4px solid var(--red); padding-left:14px; font-size:14px;"><strong>Start with the missing stakeholder</strong> — the person in the photograph should shape every feature decision</div>
+        <div style="border-left:4px solid var(--red); padding-left:14px; font-size:14px;"><strong>Diagnose the channel before building more product</strong> — new features can't fix a distribution misfit</div>
+        <div style="border-left:4px solid var(--red); padding-left:14px; font-size:14px;"><strong>Test the counter-thesis, not just the thesis</strong> — E7 exists to disprove the recommendation if evidence says so</div>
+        <div style="border-left:4px solid var(--red); padding-left:14px; font-size:14px;"><strong>Connect product strategy to mission strategy</strong> — every initiative should map to the Theory of Change, not just the P&L</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 18: CLOSING -->
+<div class="slide" data-n="18">
+  <h2>In Summary</h2>
+  <div style="display:flex; flex-direction:column; gap:20px; flex:1; justify-content:center; max-width:900px;">
+    <div class="statement" style="font-size:clamp(16px, 1.6vw, 22px);"><div class="icon" style="color:var(--green); font-size:22px;">✓</div>The provenance market is real — $9.4B by 2033, C2PA accelerating, EU AI Act mid-2026.</div>
+    <div class="statement" style="font-size:clamp(16px, 1.6vw, 22px);"><div class="icon" style="color:var(--red); font-size:22px;">✗</div>But NGOs aren't buying provenance yet — limited evidence of demand, budgets, or RFPs.</div>
+    <div class="statement" style="font-size:clamp(16px, 1.6vw, 22px);"><div class="icon" style="color:var(--red); font-size:22px;">★</div>Consent is the moat no competitor has — don't dilute it, extend it.</div>
+    <div class="statement" style="font-size:clamp(16px, 1.6vw, 22px);"><div class="icon" style="font-size:22px;">→</div>Absorb provenance into FairConsent Enterprise — 1 platform, not 2.</div>
+    <div class="statement" style="font-size:clamp(16px, 1.6vw, 22px);"><div class="icon" style="font-size:22px;">◈</div>Fix the channel first — 5 Doors, not digital marketing.</div>
+    <div class="statement" style="font-size:clamp(16px, 1.6vw, 22px);"><div class="icon" style="color:var(--red); font-size:22px;">♥</div>The 1-platform path isn't just smarter business — it's more mission-aligned. Consent is where Fairpicture's values live.</div>
+  </div>
+  <div style="text-align:center; margin-top:24px;">
+    <h2>Thank you. Let's discuss.</h2>
+  </div>
+</div>
+
+</div><!-- end deck -->
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const numEl = document.getElementById('slideNum');
+  let current = 0;
+  const total = slides.length;
+
+  function showSlide(n) {
+    slides[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, total - 1));
+    slides[current].classList.add('active');
+    numEl.textContent = (current + 1) + ' / ' + total;
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); showSlide(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(current - 1); }
+    if (e.key === 'Home') showSlide(0);
+    if (e.key === 'End') showSlide(total - 1);
+  });
+
+  // Touch support
+  let touchStartX = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener('touchend', e => {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) { diff > 0 ? showSlide(current + 1) : showSlide(current - 1); }
+  });
+
+  // Four Fits canvas toggle
+  function toggleFit(el) {
+    const expand = el.querySelector('.fit-expand');
+    const isOpen = el.dataset.expanded === 'true';
+    // Close all others first
+    document.querySelectorAll('.fit-canvas-box').forEach(box => {
+      box.querySelector('.fit-expand').style.display = 'none';
+      box.dataset.expanded = 'false';
+      box.style.background = '';
+    });
+    if (!isOpen) {
+      expand.style.display = 'block';
+      el.dataset.expanded = 'true';
+      el.style.background = '#FAFAFA';
+    }
+  }
+
+  // OST branch toggle
+  function toggleOst(el) {
+    const detail = el.querySelector('.ost-detail');
+    const toggle = el.querySelector('.ost-toggle');
+    if (detail.style.display === 'none') {
+      detail.style.display = 'block';
+      toggle.textContent = '▾';
+    } else {
+      detail.style.display = 'none';
+      toggle.textContent = '▸';
+    }
+  }
+</script>
+</body>
+</html>
